@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>群活码</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <style>
+        body { 
+            text-align: center; 
+            padding: 20px; 
+            background: #fff;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        img { 
+            max-width: 90%; 
+            height: auto; 
+            margin: 0 auto;
+            display: block;
+        }
+        .status { 
+            margin-top: 15px; 
+            color: #52c41a; 
+            font-size: 14px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <img id="qrcode" src="group1.jpg" alt="微信群二维码">
+    <div class="status" id="status">当前群组：A群</div>
+
+    <script>
+        // 群组配置（仅需修改这里）
+        const groups = [
+            { name: "A群", image: "group1.jpg", days: 3 },
+            { name: "B群", image: "group2.jpg", days: 3 },
+            { name: "C群", image: "group3.jpg", days: 3 }
+        ];
+
+        // 获取当前群组索引
+        const today = new Date().getDate();
+        let currentGroupIndex = 0;
+        
+        // 检查是否需要切换群组
+        if (localStorage.getItem('lastVisitDate') !== today.toString()) {
+            currentGroupIndex = (parseInt(localStorage.getItem('groupIndex') || 0) + 1) % groups.length;
+            localStorage.setItem('groupIndex', currentGroupIndex);
+            localStorage.setItem('lastVisitDate', today.toString());
+        } else {
+            currentGroupIndex = parseInt(localStorage.getItem('groupIndex') || 0);
+        }
+
+        // 更新显示
+        document.getElementById('qrcode').src = groups[currentGroupIndex].image + '?t=' + Date.now();
+        document.getElementById('status').textContent = `当前群组：${groups[currentGroupIndex].name}`;
+    </script>
+</body>
+</html>
