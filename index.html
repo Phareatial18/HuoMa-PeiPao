@@ -12,6 +12,7 @@
             padding: 20px; 
             background: #fff;
             font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            margin: 0;
         }
         img { 
             max-width: 90%; 
@@ -32,30 +33,36 @@
     <div class="status" id="status">当前群组：A群</div>
 
     <script>
-        // 群组配置（仅需修改这里）
+        // 群组配置（直接在代码中定义）
         const groups = [
-            { name: "测试1群", image: "group1.jpg", days: 3 },
-            { name: "测试2群", image: "group2.jpg", days: 3 },
-            { name: "测试3群", image: "group3.jpg", days: 3 }
+            { name: "测试A群", image: "group1.jpg" },
+            { name: "测试B群", image: "group2.jpg" },
+            { name: "测试C群", image: "group3.jpg" }
         ];
-
-        // 获取当前群组索引
-        const today = new Date().getDate();
-        let currentGroupIndex = 0;
         
-        // 检查是否需要切换群组
-        if (localStorage.getItem('lastVisitDate') !== today.toString()) {
-            currentGroupIndex = (parseInt(localStorage.getItem('groupIndex') || 0) + 1) % groups.length;
-            localStorage.setItem('groupIndex', currentGroupIndex);
-            localStorage.setItem('lastVisitDate', today.toString());
-        } else {
-            currentGroupIndex = parseInt(localStorage.getItem('groupIndex') || 0);
+        // 随机选择当前群组（避免连续相同）
+        function getRandomGroup() {
+            let currentIndex = Math.floor(Math.random() * groups.length);
+            // 确保不连续显示同一个群
+            if (currentIndex === lastGroupIndex) {
+                currentIndex = (currentIndex + 1) % groups.length;
+            }
+            lastGroupIndex = currentIndex;
+            return groups[currentIndex];
         }
 
-        // 更新显示
-        document.getElementById('qrcode').src = groups[currentGroupIndex].image + '?t=' + Date.now();
-        document.getElementById('status').textContent = `当前群组：${groups[currentGroupIndex].name}`;
+        // 初始化
+        let lastGroupIndex = -1;
+        const currentGroup = getRandomGroup();
+        document.getElementById('qrcode').src = currentGroup.image + '?t=' + Date.now();
+        document.getElementById('status').textContent = `当前群组：${currentGroup.name}`;
+        
+        // 每1分钟随机切换
+        setInterval(() => {
+            const newGroup = getRandomGroup();
+            document.getElementById('qrcode').src = newGroup.image + '?t=' + Date.now();
+            document.getElementById('status').textContent = `当前群组：${newGroup.name}`;
+        }, 60000); // 60000毫秒 = 1分钟
     </script>
 </body>
 </html>
-
